@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Wedding Countdown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Cormorant+Garamond:ital,wght@1,400&display=swap');
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    /* Colors will be injected via JavaScript */
+  }
+
+  .countdown-wrapper {
+    text-align: center;
+    padding: 30px 40px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .title {
+    font-size: 22px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+  }
+
+  .timer-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .numbers {
+    font-size: 55px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    margin-bottom: 5px;
+  }
+
+  .labels {
+    display: flex;
+    justify-content: space-between;
+    width: 90%;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+  }
+
+  .labels span {
+    flex: 1;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="countdown-wrapper">
+  <div class="title" id="dynamic-title">Până la cel mai sincer DA</div>
+  <div class="timer-container">
+    <div class="numbers" id="countdown-text">000:00:00:00</div>
+    <div class="labels" id="dynamic-labels">
+      <span>Zile</span>
+      <span>Ore</span>
+      <span>Minute</span>
+      <span>Secunde</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 1. Grab parameters from the URL
+  const params = new URLSearchParams(window.location.search);
+  
+  // Set defaults just in case a parameter is missing
+  const targetDate = params.get('date') || "2027-06-18T14:00:00"; 
+  const bgColor = params.get('bg') || "F1EBE1";
+  const textColor = params.get('text') || "5C1D1D";
+  const labelColor = params.get('label') || "7A5C50";
+
+  // 2. Apply styling dynamically
+  document.body.style.backgroundColor = `#${bgColor}`;
+  document.body.style.color = `#${textColor}`;
+  document.getElementById('dynamic-labels').style.color = `#${labelColor}`;
+
+  // 3. Initialize Timer
+  const weddingDate = new Date(targetDate).getTime();
+
+  const timerInterval = setInterval(function() {
+    const now = new Date().getTime();
+    const distance = weddingDate - now;
+
+    if (distance < 0) {
+      clearInterval(timerInterval);
+      document.getElementById("countdown-text").innerHTML = "00:00:00:00";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    const formattedHours = hours.toString().padStart(2, '0');
+    const formattedMinutes = minutes.toString().padStart(2, '0');
+    const formattedSeconds = seconds.toString().padStart(2, '0');
+
+    document.getElementById("countdown-text").innerHTML = 
+      `${days}:${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+  }, 1000);
+</script>
+
+</body>
+</html>
